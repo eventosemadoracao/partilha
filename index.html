@@ -128,6 +128,7 @@
 
     .grade-itens { display: grid; gap: 14px; }
     .secao { margin-bottom: 22px; }
+    .instrucao { text-align: center; font-weight: 500; color: var(--azul); font-size: 15.5px; margin: -8px 0 20px; }
     .lista { background: var(--branco); border: 1px solid var(--bege-2); border-radius: 14px; overflow: hidden; }
     .linha { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--bege-2); }
     .linha:first-child { border-top: 0; }
@@ -421,6 +422,7 @@
       tela = { nome: 'inicio' };
       app.innerHTML = '';
       app.appendChild(el('p', 'acolhida', ACOLHIDA));
+      app.appendChild(el('p', 'instrucao', 'Escolha os itens e a quantidade desejada.'));
 
       dados.categorias.forEach(function (c) {
         var sec = el('section', 'secao');
@@ -461,7 +463,7 @@
       var row = el('div', 'linha' + (completo ? ' completo' : ''));
       var info = el('div', 'linha-info');
       info.appendChild(el('div', 'linha-nome', it.item));
-      info.appendChild(el('div', 'linha-leva', 'Cada um leva: ' + it.porcao));
+      info.appendChild(el('div', 'linha-leva', it.porcao));
       var meta = it.metaQtd || it.meta;
       var feito = it.metaQtd ? Math.min(it.arrecadado, it.metaQtd) : it.escolhidas;
       var un = it.metaQtd ? it.unidade : '';

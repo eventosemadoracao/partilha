@@ -163,6 +163,12 @@
       border: 1px solid #cdbfa8; border-radius: 14px; background: #fff; color: var(--texto);
     }
     .janela input:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-claro); }
+    .cotas { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 4px; }
+    .cotas button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--bege-2); background: var(--branco); color: var(--azul); font-size: 28px; font-weight: 300; cursor: pointer; }
+    .cotas button:disabled { opacity: .35; cursor: default; }
+    .cotas output { min-width: 56px; text-align: center; font-size: 30px; font-weight: 500; color: var(--azul); }
+    .total-cotas { text-align: center; font-size: var(--t-aux); color: var(--suave); margin-bottom: 18px; min-height: 22px; }
+    .cat.livre .icone { background: #f4ead8; }
     .exemplo { font-size: var(--t-aux); color: var(--suave); margin: 8px 2px 14px; }
     .msg { min-height: 24px; font-size: var(--t-aux); color: #a3392b; text-align: center; margin-bottom: 8px; }
     .msg.ok { color: var(--suave); }
@@ -266,12 +272,40 @@
       <div class="caps">Você vai levar</div>
       <h3 id="jItem"></h3>
       <div class="porcao" id="jPorcao"></div>
+      <div id="blocoCotas">
+        <label style="text-align:center">Quantas cotas?</label>
+        <div class="cotas">
+          <button type="button" id="cotaMenos" aria-label="Menos uma cota">−</button>
+          <output id="cotaQtd" aria-live="polite">1</output>
+          <button type="button" id="cotaMais" aria-label="Mais uma cota">+</button>
+        </div>
+        <div class="total-cotas" id="cotaTotal"></div>
+      </div>
       <label for="nome">Seu nome</label>
       <input id="nome" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done">
       <div class="exemplo">Como você é conhecido. Ex.: Ana do coral</div>
       <div class="msg" id="msg" role="status"></div>
       <button class="btn" id="btnConfirmar">Confirmar</button>
       <button class="btn btn-claro" id="btnVoltar">Voltar</button>
+    </div>
+  </div>
+
+  <!-- Janela: contribuição livre -->
+  <div class="fundo" id="fundoLivre" hidden>
+    <div class="janela" role="dialog" aria-modal="true" aria-labelledby="lTitulo">
+      <div class="caps">Outra contribuição</div>
+      <h3 id="lTitulo">O que você vai levar?</h3>
+      <div class="porcao">Conte para a equipe o que você quer partilhar.</div>
+      <label for="lDesc">O que você vai levar</label>
+      <input id="lDesc" type="text" maxlength="100" placeholder="Ex.: farofa, cachorro-quente, frutas">
+      <label for="lQtd" style="margin-top:14px">Quantidade</label>
+      <input id="lQtd" type="text" maxlength="60" placeholder="Ex.: 1 travessa, 30 unidades">
+      <label for="lNome" style="margin-top:14px">Seu nome</label>
+      <input id="lNome" type="text" maxlength="40" autocomplete="name" autocapitalize="words">
+      <div class="exemplo">Como você é conhecido. Ex.: Ana do coral</div>
+      <div class="msg" id="lMsg" role="status"></div>
+      <button class="btn" id="lConfirmar">Confirmar</button>
+      <button class="btn btn-claro" id="lVoltar">Voltar</button>
     </div>
   </div>
 
@@ -293,16 +327,16 @@
         withSuccessHandler: function (f) { h.ok = f; return o; },
         withFailureHandler: function (f) { h.falha = f; return o; },
         getDados: function () { api('dados').then(function (d) { if (d && d.ok === false) throw new Error(d.msg); h.ok(d); }).catch(h.falha); },
-        reservar: function (id, nome, envio) { api('reservar', { id: id, nome: nome, envio: envio }).then(h.ok).catch(h.falha); }
+        reservar: function (id, nome, envio, qtd) { api('reservar', { id: id, nome: nome, envio: envio, qtd: qtd }).then(h.ok).catch(h.falha); }
       };
       return o;
     } } };
 
     // ============ Textos e ícones ============
-    var ICONES = { 'Salgados': '🥪', 'Doces': '🍰', 'Bebidas': '🥤', 'Descartáveis e apoio': '🍽️' };
+    var ICONES = { 'Salgados e alimentação': '🥪', 'Salgados': '🥪', 'Sobremesas': '🍰', 'Doces': '🍰', 'Bebidas': '🥤', 'Descartáveis e apoio': '🍽️' };
     var DICAS = {
-      'Doces': 'Bolos e tortas em quadradinhos, sem cobertura mole.',
-      'Bebidas': 'Leve tudo bem gelado.',
+      'Sobremesas': 'Escolha a que preferir: torta doce, mousse, pavê, pudim, bolo, brownie ou outra. Cada travessa rende de 15 a 20 porções pequenas.',
+      'Bebidas': 'Leve tudo bem gelado. Temos bebedouros no local, por isso não precisa levar água.',
       'Descartáveis e apoio': 'Ajuda simples que faz toda a diferença.'
     };
     var ACOLHIDA = 'Vamos preparar juntos nossa partilha fraterna! Escolha uma contribuição na lista abaixo e venha celebrar conosco esse momento de comunhão.';
@@ -324,6 +358,8 @@
       return e;
     }
     function icone(cat) { return ICONES[cat] || '🧺'; }
+    function fmt(n) { return Number(n || 0).toLocaleString('pt-BR'); }
+    function qtdTexto(n, unidade) { return fmt(n) + (unidade ? ' ' + unidade : ''); }
     function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
     function novoToken() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
     function categoria(nome) {
@@ -370,7 +406,7 @@
 
       dados.categorias.forEach(function (c) {
         var b = el('button', 'cat' + (c.disponiveis === 0 ? ' completa' : ''));
-        b.setAttribute('aria-label', c.nome + ', ' + (c.disponiveis ? plural(c.disponiveis, 'vaga disponível', 'vagas disponíveis') : 'completo'));
+        b.setAttribute('aria-label', c.nome + ', ' + (c.disponiveis ? plural(c.disponiveis, 'cota disponível', 'cotas disponíveis') : 'completo'));
         b.appendChild(el('span', 'icone', icone(c.nome)));
         var corpo = el('span', 'corpo');
         if (dados.maisPrecisamos === c.nome) corpo.appendChild(el('span', 'selo', 'Mais precisamos'));
@@ -378,7 +414,7 @@
         var info = el('span', 'info');
         if (c.disponiveis) {
           info.appendChild(el('strong', null, String(c.disponiveis)));
-          info.appendChild(document.createTextNode(c.disponiveis === 1 ? ' vaga disponível' : ' vagas disponíveis'));
+          info.appendChild(document.createTextNode(c.disponiveis === 1 ? ' cota disponível' : ' cotas disponíveis'));
         } else {
           info.textContent = 'COMPLETO ✓';
         }
@@ -391,6 +427,16 @@
         b.onclick = function () { tela = { nome: 'categoria', cat: c.nome }; telaCategoria(c.nome); topo(); };
         grade.appendChild(b);
       });
+
+      var bl = el('button', 'cat livre');
+      bl.appendChild(el('span', 'icone', '🤲'));
+      var cl = el('span', 'corpo');
+      cl.appendChild(el('span', 'nome', 'Outra contribuição'));
+      cl.appendChild(el('span', 'info', 'Quer levar outra coisa? Conte aqui.'));
+      bl.appendChild(cl);
+      bl.appendChild(el('span', 'seta', '›'));
+      bl.onclick = abrirLivre;
+      grade.appendChild(bl);
 
       if (dados.prazo) app.appendChild(el('p', 'prazo', dados.prazo));
     }
@@ -417,16 +463,20 @@
         var card = el('div', 'item' + (it.disponiveis ? '' : ' completo'));
         card.appendChild(el('h3', null, it.item));
         var p = el('div', 'porcao');
-        p.appendChild(el('b', null, 'Leve: '));
+        p.appendChild(el('b', null, 'Cada cota: '));
         p.appendChild(document.createTextNode(it.porcao));
         card.appendChild(p);
 
         var n = el('div', 'numeros');
-        n.appendChild(document.createTextNode('Precisamos de ' + plural(it.meta, 'contribuição', 'contribuições') + '.'));
-        n.appendChild(el('br'));
-        n.appendChild(document.createTextNode(it.escolhidas === 1 ? '1 já escolhida.' : it.escolhidas + ' já escolhidas.'));
-        n.appendChild(el('br'));
-        n.appendChild(el('strong', null, it.disponiveis === 1 ? '1 disponível.' : it.disponiveis + ' disponíveis.'));
+        if (it.metaQtd) {
+          var garantido = Math.min(it.arrecadado, it.metaQtd);
+          n.appendChild(document.createTextNode('Meta: ' + qtdTexto(it.metaQtd, it.unidade) + '.'));
+          n.appendChild(el('br'));
+          n.appendChild(document.createTextNode('Já garantido: ' + fmt(garantido) + ' · Faltam: ' + fmt(Math.max(0, it.metaQtd - garantido)) + '.'));
+          n.appendChild(el('br'));
+        }
+        n.appendChild(document.createTextNode(plural(it.meta, 'cota', 'cotas') + ' · ' + (it.escolhidas === 1 ? '1 escolhida' : it.escolhidas + ' escolhidas') + ' · '));
+        n.appendChild(el('strong', null, it.disponiveis === 1 ? '1 disponível' : it.disponiveis + ' disponíveis'));
         card.appendChild(n);
 
         if (it.disponiveis > 0) {
@@ -457,7 +507,12 @@
       var res = el('div', 'resumo');
       res.appendChild(el('div', 'caps', 'Você vai levar'));
       res.appendChild(el('div', 'it', r.item));
-      res.appendChild(el('div', 'por', r.porcao));
+      if (r.cotas) {
+        res.appendChild(el('div', 'por', plural(r.cotas, 'cota', 'cotas') + ' de ' + r.porcao));
+        if (r.quantidade && r.cotas > 1) res.appendChild(el('div', 'por', 'Total: ' + qtdTexto(r.quantidade, r.unidade)));
+      } else {
+        res.appendChild(el('div', 'por', r.porcao));
+      }
       s.appendChild(res);
       if (r.entrega) s.appendChild(el('p', 'entrega', r.entrega));
       s.appendChild(el('p', 'print', '📸 Tire um print desta tela para lembrar.'));
@@ -474,14 +529,32 @@
     var msg = document.getElementById('msg');
     var btnConfirmar = document.getElementById('btnConfirmar');
 
+    var cotas = 1;
+    var cotaQtd = document.getElementById('cotaQtd');
+    var cotaMenos = document.getElementById('cotaMenos');
+    var cotaMais = document.getElementById('cotaMais');
+    var cotaTotal = document.getElementById('cotaTotal');
+    function maxCotas() { return escolhido ? Math.max(1, Math.min(escolhido.item.disponiveis, 99)) : 1; }
+    function mostrarCotas() {
+      cotaQtd.textContent = String(cotas);
+      cotaMenos.disabled = cotas <= 1;
+      cotaMais.disabled = cotas >= maxCotas();
+      var it = escolhido && escolhido.item;
+      cotaTotal.textContent = (it && it.qpc && it.unidade) ? 'Total: ' + qtdTexto(cotas * it.qpc, it.unidade) : (cotas > 1 ? cotas + ' × ' + it.porcao : '');
+    }
+    cotaMenos.onclick = function () { if (cotas > 1) { cotas--; mostrarCotas(); } };
+    cotaMais.onclick = function () { if (cotas < maxCotas()) { cotas++; mostrarCotas(); } };
+
     function abrirJanela(cat, it) {
       escolhido = { cat: cat, item: it };
+      cotas = 1;
       token = novoToken();
       document.getElementById('jItem').textContent = it.item;
       document.getElementById('jPorcao').textContent = it.porcao;
       msg.textContent = ''; msg.className = 'msg';
       try { campo.value = localStorage.getItem('partilha_nome') || ''; } catch (e) { campo.value = ''; }
       btnConfirmar.disabled = false;
+      mostrarCotas();
       fundo.hidden = false;
       setTimeout(function () { campo.focus(); }, 150);
     }
@@ -524,8 +597,46 @@
           msg.textContent = 'Sem conexão. Toque em confirmar de novo.';
           btnConfirmar.disabled = false;
         })
-        .reservar(escolhido.item.id, nome, token);
+        .reservar(escolhido.item.id, nome, token, cotas);
     }
+
+    // ============ Contribuição livre ============
+    var fundoLivre = document.getElementById('fundoLivre');
+    var lDesc = document.getElementById('lDesc'), lQtd = document.getElementById('lQtd'), lNome = document.getElementById('lNome');
+    var lMsg = document.getElementById('lMsg'), lConfirmar = document.getElementById('lConfirmar');
+    var tokenLivre = null;
+    function abrirLivre() {
+      tokenLivre = novoToken();
+      lDesc.value = ''; lQtd.value = ''; lMsg.textContent = ''; lMsg.className = 'msg';
+      try { lNome.value = localStorage.getItem('partilha_nome') || ''; } catch (e) { lNome.value = ''; }
+      lConfirmar.disabled = false;
+      fundoLivre.hidden = false;
+      setTimeout(function () { lDesc.focus(); }, 150);
+    }
+    function fecharLivre() { if (!enviando) fundoLivre.hidden = true; }
+    function confirmarLivre() {
+      if (enviando) return;
+      var d = lDesc.value.trim(), q = lQtd.value.trim(), n = lNome.value.replace(/\s+/g, ' ').trim();
+      lMsg.className = 'msg';
+      if (d.length < 2) { lMsg.textContent = 'Escreva o que você vai levar.'; lDesc.focus(); return; }
+      if (!q) { lMsg.textContent = 'Escreva a quantidade.'; lQtd.focus(); return; }
+      if (n.length < 2) { lMsg.textContent = 'Escreva seu nome, por favor.'; lNome.focus(); return; }
+      enviando = true; lConfirmar.disabled = true;
+      lMsg.className = 'msg ok'; lMsg.textContent = 'Registrando…';
+      try { localStorage.setItem('partilha_nome', n); } catch (e) {}
+      api('livre', { nome: n, descricao: d, quantidade: q, envio: tokenLivre }).then(function (r) {
+        enviando = false;
+        if (r && r.ok) { fundoLivre.hidden = true; telaSucesso(r); return; }
+        lMsg.className = 'msg'; lMsg.textContent = (r && r.msg) || 'Não foi possível registrar. Tente de novo.';
+        lConfirmar.disabled = !!(r && r.encerrada);
+      }).catch(function () {
+        enviando = false; lConfirmar.disabled = false;
+        lMsg.className = 'msg'; lMsg.textContent = 'Sem conexão. Toque em confirmar de novo.';
+      });
+    }
+    lConfirmar.onclick = confirmarLivre;
+    document.getElementById('lVoltar').onclick = fecharLivre;
+    fundoLivre.addEventListener('click', function (e) { if (e.target === fundoLivre) fecharLivre(); });
 
     btnConfirmar.onclick = confirmar;
     document.getElementById('btnVoltar').onclick = fecharJanela;
@@ -534,7 +645,7 @@
 
     // Atualiza as vagas sozinho a cada 30 segundos
     setInterval(function () {
-      if (!document.body.classList.contains('modo-admin') && document.visibilityState === 'visible' && fundo.hidden && !enviando && tela.nome !== 'sucesso') carregar(true);
+      if (!document.body.classList.contains('modo-admin') && document.visibilityState === 'visible' && fundo.hidden && fundoLivre.hidden && !enviando && tela.nome !== 'sucesso') carregar(true);
     }, 30000);
 
     // =====================================================================
@@ -693,11 +804,16 @@
       admCategorias().forEach(function (c) {
         var temAlguem = false, bloco = [icone(c.nome) + ' *' + c.nome + '*'];
         c.itens.forEach(function (i) {
-          var nomes = ADM.dados.contribuicoes.filter(function (x) { return x.id === i.id && x.situacao === 'Ativa'; }).map(function (x) { return x.nome; });
+          var nomes = ADM.dados.contribuicoes.filter(function (x) { return x.id === i.id && x.situacao === 'Ativa'; }).map(function (x) { return x.nome + (x.cotas > 1 ? ' (' + x.cotas + ')' : ''); });
           if (nomes.length) { temAlguem = true; bloco.push('• ' + i.item + ': ' + nomes.join(', ')); }
         });
         if (temAlguem) linhas = linhas.concat(bloco, ['']);
       });
+      var livres = ADM.dados.contribuicoes.filter(function (x) { return x.id === 'LIVRE' && x.situacao === 'Ativa'; });
+      if (livres.length) {
+        linhas.push('🤲 *Contribuições livres*');
+        livres.forEach(function (x) { linhas.push('• ' + x.item + ' (' + x.porcao + '): ' + x.nome); });
+      }
       return linhas.join('\n').trim();
     }
     function copiar(texto, botao) {
@@ -724,14 +840,15 @@
         var livres = i.meta - i.escolhidas; if (livres <= 0) return;
         var o = el('option', null, icone(i.categoria) + ' ' + i.item + ' (' + livres + ' vagas)'); o.value = i.id; si.appendChild(o);
       });
+      var l3 = el('label', null, 'Quantas cotas'); var nq = el('input'); nq.type = 'number'; nq.min = '1'; nq.value = '1'; nq.inputMode = 'numeric';
       var l2 = el('label', null, 'Nome'); var nn = el('input'); nn.type = 'text'; nn.maxLength = 40;
       var bs = el('button', 'bt forte', 'Registrar'); bs.style.marginTop = '14px';
       var av = el('div', 'aviso-adm');
-      [l1, si, l2, nn, bs, av].forEach(function (x) { form.appendChild(x); });
+      [l1, si, l3, nq, l2, nn, bs, av].forEach(function (x) { form.appendChild(x); });
       bNovo.onclick = function () { form.hidden = !form.hidden; if (!form.hidden) nn.focus(); };
       bs.onclick = function () {
         bs.disabled = true; av.className = 'aviso-adm'; av.textContent = 'Registrando…';
-        admApi('admin_registrar', { id: si.value, nome: nn.value }).then(function (r) {
+        admApi('admin_registrar', { id: si.value, nome: nn.value, qtd: nq.value }).then(function (r) {
           bs.disabled = false;
           if (!r.ok) { av.className = 'aviso-adm erro'; av.textContent = r.msg; return; }
           admCarregar(true);
@@ -753,7 +870,9 @@
           var r = el('div', 'contrib' + (c.situacao === 'Cancelada' ? ' cancelada' : ''));
           var info = el('div');
           info.appendChild(el('div', 'quem', c.nome));
-          info.appendChild(el('div', 'oque', icone(c.categoria) + ' ' + c.item + ' · ' + fmtData(c.data)));
+          info.appendChild(el('div', 'oque', c.id === 'LIVRE'
+            ? '🤲 Livre: ' + c.item + ' — ' + c.porcao + ' · ' + fmtData(c.data)
+            : icone(c.categoria) + ' ' + c.item + ' · ' + plural(c.cotas || 1, 'cota', 'cotas') + ' · ' + fmtData(c.data)));
           r.appendChild(info);
           var bt = el('div', 'botoes');
           if (c.situacao === 'Verificar') bt.appendChild(el('span', 'chip meio', 'Verificar'));
@@ -797,7 +916,7 @@
     }
 
     function admItens(box) {
-      var nota = el('p', 'sub', 'A meta é o número de contribuições de cada item. Deixe em branco para usar a meta automática (calculada pelo público estimado). Use 0 para fechar o item.');
+      var nota = el('p', 'sub', 'A meta é o número de cotas de cada item. Em branco, vale a conta automática (meta total ÷ quantidade por cota, definidas na planilha). Use 0 para fechar o item.');
       box.appendChild(nota);
       admCategorias().forEach(function (c) {
         var k = el('div', 'caixa');
@@ -807,7 +926,7 @@
           var r = el('div', 'item-adm');
           var inf = el('div');
           inf.appendChild(el('div', 'quem', i.item + (i.ativo ? '' : ' (inativo)')));
-          inf.appendChild(el('div', 'oque', i.escolhidas + ' escolhidas de ' + i.meta + ' · ' + i.porcao));
+          inf.appendChild(el('div', 'oque', i.escolhidas + ' de ' + i.meta + ' cotas · cada cota: ' + i.porcao + (i.metaQtd ? ' · meta: ' + qtdTexto(i.metaQtd, i.unidade) : '')));
           r.appendChild(inf);
           var mb = el('div', 'meta-box');
           var inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.inputMode = 'numeric';

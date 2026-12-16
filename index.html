@@ -134,6 +134,7 @@
     .linha:first-child { border-top: 0; }
     .linha-info { flex: 1; min-width: 0; }
     .linha-nome { font-weight: 600; color: var(--azul); font-size: 16.5px; line-height: 1.25; }
+    .obrig { color: #b3261e; }
     .linha-leva { font-size: 14.5px; color: var(--texto); margin-top: 1px; }
     .linha .barra { height: 4px; margin: 8px 0 2px; }
     .linha-num { font-size: 13.5px; color: var(--suave); }
@@ -304,8 +305,8 @@
         </div>
         <div class="total-cotas" id="cotaTotal"></div>
       </div>
-      <label for="nome">Seu nome</label>
-      <input id="nome" type="text" maxlength="40" placeholder="Seu Nome e Sobrenome" autocomplete="name" autocapitalize="words" enterkeyhint="done">
+      <label for="nome">Seu nome <span class="obrig">*</span></label>
+      <input id="nome" required type="text" maxlength="40" placeholder="Seu Nome e Sobrenome" autocomplete="name" autocapitalize="words" enterkeyhint="done">
       <div class="msg" id="msg" role="status"></div>
       <button class="btn" id="btnConfirmar">Confirmar</button>
       <button class="btn btn-claro" id="btnVoltar">Voltar</button>
@@ -323,8 +324,8 @@
       <input id="lDesc" type="text" maxlength="100" placeholder="Ex.: farofa, cachorro-quente, frutas">
       <label for="lQtd" style="margin-top:14px">Quantidade</label>
       <input id="lQtd" type="text" maxlength="60" placeholder="Ex.: 1 travessa, 30 unidades">
-      <label for="lNome" style="margin-top:14px">Seu nome</label>
-      <input id="lNome" type="text" maxlength="40" placeholder="Seu Nome e Sobrenome" autocomplete="name" autocapitalize="words">
+      <label for="lNome" style="margin-top:14px">Seu nome <span class="obrig">*</span></label>
+      <input id="lNome" required type="text" maxlength="40" placeholder="Seu Nome e Sobrenome" autocomplete="name" autocapitalize="words">
       <div class="msg" id="lMsg" role="status"></div>
       <button class="btn" id="lConfirmar">Confirmar</button>
       <button class="btn btn-claro" id="lVoltar">Voltar</button>
@@ -559,7 +560,7 @@
     function confirmar() {
       if (enviando || !escolhido) return;
       var nome = campo.value.replace(/\s+/g, ' ').trim();
-      if (nome.length < 2) { msg.className = 'msg'; msg.textContent = 'Escreva seu nome, por favor.'; campo.focus(); return; }
+      if (nome.length < 2 || nome.split(' ').length < 2) { msg.className = 'msg'; msg.textContent = 'Escreva seu nome e sobrenome, por favor.'; campo.focus(); return; }
       enviando = true;
       btnConfirmar.disabled = true;
       msg.className = 'msg ok'; msg.textContent = 'Registrando…';
@@ -611,7 +612,7 @@
       lMsg.className = 'msg';
       if (d.length < 2) { lMsg.textContent = 'Escreva o que você vai levar.'; lDesc.focus(); return; }
       if (!q) { lMsg.textContent = 'Escreva a quantidade.'; lQtd.focus(); return; }
-      if (n.length < 2) { lMsg.textContent = 'Escreva seu nome, por favor.'; lNome.focus(); return; }
+      if (n.length < 2 || n.split(' ').length < 2) { lMsg.textContent = 'Escreva seu nome e sobrenome, por favor.'; lNome.focus(); return; }
       enviando = true; lConfirmar.disabled = true;
       lMsg.className = 'msg ok'; lMsg.textContent = 'Registrando…';
       try { localStorage.setItem('partilha_nome', n); } catch (e) {}

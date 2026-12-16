@@ -134,7 +134,7 @@
     .linha-info { flex: 1; min-width: 0; }
     .linha-nome { font-weight: 600; color: var(--azul); font-size: 16.5px; line-height: 1.25; }
     .linha-leva { font-size: 14.5px; color: var(--texto); margin-top: 1px; }
-    .linha .barra { height: 4px; margin: 7px 0 4px; }
+    .linha .barra { height: 4px; margin: 8px 0 2px; }
     .linha-num { font-size: 13.5px; color: var(--suave); }
     .linha-num strong { color: var(--azul); font-weight: 600; }
     .btn-linha { flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: var(--azul); color: #fff; font-family: var(--fonte); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
@@ -468,10 +468,6 @@
       var barra = el('span', 'barra');
       var fill = el('i'); fill.style.width = (it.meta ? Math.round(100 * it.escolhidas / it.meta) : 100) + '%';
       barra.appendChild(fill); info.appendChild(barra);
-      var num = el('div', 'linha-num');
-      num.appendChild(document.createTextNode('Garantido ' + fmt(feito) + ' de ' + qtdTexto(meta, un)));
-      if (!completo) { num.appendChild(document.createTextNode(' · ')); num.appendChild(el('strong', null, 'faltam ' + fmt(Math.max(0, meta - feito)))); }
-      info.appendChild(num);
       row.appendChild(info);
       if (!completo) {
         var b = el('button', 'btn-linha', 'Quero levar');

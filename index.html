@@ -832,7 +832,7 @@
         var o = el('option', null, icone(i.categoria) + ' ' + i.item + ' (' + livres + ' vagas)'); o.value = i.id; si.appendChild(o);
       });
       var l3 = el('label', null, 'Quantas cotas'); var nq = el('input'); nq.type = 'number'; nq.min = '1'; nq.value = '1'; nq.inputMode = 'numeric';
-      var l2 = el('label', null, 'Nome'); var nn = el('input'); nn.type = 'text'; nn.maxLength = 40;
+      var l2 = el('label', null, 'Nome'); var nn = el('input'); nn.type = 'text'; nn.maxLength = 40; nn.placeholder = 'Nome e Sobrenome';
       var bs = el('button', 'bt forte', 'Registrar'); bs.style.marginTop = '14px';
       var av = el('div', 'aviso-adm');
       [l1, si, l3, nq, l2, nn, bs, av].forEach(function (x) { form.appendChild(x); });

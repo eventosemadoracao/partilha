@@ -533,7 +533,7 @@
       cotaMenos.disabled = cotas <= 1;
       cotaMais.disabled = cotas >= maxCotas();
       var it = escolhido && escolhido.item;
-      cotaTotal.textContent = !it ? '' : cotas + ' × ' + it.porcao + ((it.qpc && it.unidade) ? ' = ' + qtdTexto(cotas * it.qpc, it.unidade) : '');
+      cotaTotal.textContent = (!it || cotas < 2) ? '' : 'Total: ' + ((it.qpc && it.unidade) ? qtdTexto(cotas * it.qpc, it.unidade) : cotas + ' × ' + it.porcao);
     }
     cotaMenos.onclick = function () { if (cotas > 1) { cotas--; mostrarCotas(); } };
     cotaMais.onclick = function () { if (cotas < maxCotas()) { cotas++; mostrarCotas(); } };

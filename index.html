@@ -296,7 +296,7 @@
       <h3 id="jItem"></h3>
       <div class="porcao" id="jPorcao"></div>
       <div id="blocoCotas">
-        <label style="text-align:center">Quantos você vai levar?</label>
+        <label style="text-align:center">Quantas cotas você vai levar?</label>
         <div class="cotas">
           <button type="button" id="cotaMenos" aria-label="Menos uma cota">−</button>
           <output id="cotaQtd" aria-live="polite">1</output>
@@ -462,7 +462,7 @@
       var row = el('div', 'linha' + (completo ? ' completo' : ''));
       var info = el('div', 'linha-info');
       info.appendChild(el('div', 'linha-nome', it.item));
-      info.appendChild(el('div', 'linha-leva', it.porcao));
+      info.appendChild(el('div', 'linha-leva', '1 cota = ' + it.porcao));
       var meta = it.metaQtd || it.meta;
       var feito = it.metaQtd ? Math.min(it.arrecadado, it.metaQtd) : it.escolhidas;
       var un = it.metaQtd ? it.unidade : '';
@@ -499,7 +499,7 @@
       res.appendChild(el('div', 'caps', 'Você vai levar'));
       res.appendChild(el('div', 'it', r.item));
       if (r.cotas) {
-        res.appendChild(el('div', 'por', r.cotas + ' × ' + r.porcao));
+        res.appendChild(el('div', 'por', r.cotas + (r.cotas > 1 ? ' cotas' : ' cota') + ' (1 cota = ' + r.porcao + ')'));
         if (r.quantidade && r.cotas > 1) res.appendChild(el('div', 'por', 'Total: ' + qtdTexto(r.quantidade, r.unidade)));
       } else {
         res.appendChild(el('div', 'por', r.porcao));
@@ -541,7 +541,7 @@
       cotas = 1;
       token = novoToken();
       document.getElementById('jItem').textContent = it.item;
-      document.getElementById('jPorcao').textContent = it.porcao;
+      document.getElementById('jPorcao').textContent = '1 cota = ' + it.porcao;
       msg.textContent = ''; msg.className = 'msg';
       try { campo.value = localStorage.getItem('partilha_nome') || ''; } catch (e) { campo.value = ''; }
       btnConfirmar.disabled = false;

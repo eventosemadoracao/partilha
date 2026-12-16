@@ -126,6 +126,13 @@
     .dica { font-size: var(--t-aux); color: var(--suave); background: var(--branco); border-left: 2px solid var(--dourado); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 16px 0 20px; }
 
     .grade-itens { display: grid; gap: 14px; }
+    .secao { margin-bottom: 34px; }
+    .secao .titulo-cat { margin-bottom: 4px; }
+    .secao .titulo-cat h2 { font-size: var(--t-card); }
+    .secao .selo { margin-bottom: 2px; }
+    .secao .dica { margin: 10px 0 14px; }
+    .numeros .barra { margin: 10px 0 6px; }
+    .numeros .falta { display: block; color: var(--azul); font-weight: 600; font-size: var(--t-corpo); }
     .item { background: var(--branco); border: 1px solid var(--bege-2); border-radius: 18px; padding: 20px 18px 18px; display: flex; flex-direction: column; }
     .item h3 { font-size: var(--t-item); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--azul); margin: 0 0 6px; line-height: 1.25; }
     .item .porcao { font-size: var(--t-corpo); margin-bottom: 14px; }
@@ -273,7 +280,7 @@
       <h3 id="jItem"></h3>
       <div class="porcao" id="jPorcao"></div>
       <div id="blocoCotas">
-        <label style="text-align:center">Quantas cotas?</label>
+        <label style="text-align:center">Quantos você vai levar?</label>
         <div class="cotas">
           <button type="button" id="cotaMenos" aria-label="Menos uma cota">−</button>
           <output id="cotaQtd" aria-live="polite">1</output>
@@ -392,7 +399,6 @@
     function desenhar() {
       if (tela.nome === 'sucesso') return;
       if (!dados.aberta) return telaEncerrada();
-      if (tela.nome === 'categoria' && categoria(tela.cat)) return telaCategoria(tela.cat);
       telaInicio();
     }
 
@@ -400,34 +406,26 @@
       tela = { nome: 'inicio' };
       app.innerHTML = '';
       app.appendChild(el('p', 'acolhida', ACOLHIDA));
-      app.appendChild(el('div', 'rotulo caps', 'Escolha uma categoria'));
-      var grade = el('div', 'grade-cat');
-      app.appendChild(grade);
 
       dados.categorias.forEach(function (c) {
-        var b = el('button', 'cat' + (c.disponiveis === 0 ? ' completa' : ''));
-        b.setAttribute('aria-label', c.nome + ', ' + (c.disponiveis ? plural(c.disponiveis, 'cota disponível', 'cotas disponíveis') : 'completo'));
-        b.appendChild(el('span', 'icone', icone(c.nome)));
-        var corpo = el('span', 'corpo');
-        if (dados.maisPrecisamos === c.nome) corpo.appendChild(el('span', 'selo', 'Mais precisamos'));
-        corpo.appendChild(el('span', 'nome', c.nome));
-        var info = el('span', 'info');
-        if (c.disponiveis) {
-          info.appendChild(el('strong', null, String(c.disponiveis)));
-          info.appendChild(document.createTextNode(c.disponiveis === 1 ? ' cota disponível' : ' cotas disponíveis'));
-        } else {
-          info.textContent = 'COMPLETO ✓';
-        }
-        corpo.appendChild(info);
-        var barra = el('span', 'barra');
-        var fill = el('i'); fill.style.width = (c.meta ? Math.round(100 * c.escolhidas / c.meta) : 100) + '%';
-        barra.appendChild(fill); corpo.appendChild(barra);
-        b.appendChild(corpo);
-        b.appendChild(el('span', 'seta', '›'));
-        b.onclick = function () { tela = { nome: 'categoria', cat: c.nome }; telaCategoria(c.nome); topo(); };
-        grade.appendChild(b);
+        var sec = el('section', 'secao');
+        var t = el('div', 'titulo-cat');
+        t.appendChild(el('span', 'icone', icone(c.nome)));
+        var tt = el('div');
+        if (dados.maisPrecisamos === c.nome) tt.appendChild(el('span', 'selo', 'Mais precisamos'));
+        tt.appendChild(el('h2', null, c.nome));
+        t.appendChild(tt);
+        sec.appendChild(t);
+        if (DICAS[c.nome]) sec.appendChild(el('div', 'dica', DICAS[c.nome]));
+        var grade = el('div', 'grade-itens');
+        var livres = c.itens.filter(function (i) { return i.disponiveis > 0; });
+        var cheios = c.itens.filter(function (i) { return i.disponiveis === 0; });
+        livres.concat(cheios).forEach(function (it) { grade.appendChild(cartaoItem(c.nome, it)); });
+        sec.appendChild(grade);
+        app.appendChild(sec);
       });
 
+      var sl = el('section', 'secao');
       var bl = el('button', 'cat livre');
       bl.appendChild(el('span', 'icone', '🤲'));
       var cl = el('span', 'corpo');
@@ -436,58 +434,49 @@
       bl.appendChild(cl);
       bl.appendChild(el('span', 'seta', '›'));
       bl.onclick = abrirLivre;
-      grade.appendChild(bl);
+      sl.appendChild(bl);
+      app.appendChild(sl);
 
       if (dados.prazo) app.appendChild(el('p', 'prazo', dados.prazo));
     }
 
-    function telaCategoria(nome) {
-      var c = categoria(nome);
-      app.innerHTML = '';
-      var v = el('button', 'voltar', '← Voltar');
-      v.onclick = function () { telaInicio(); topo(); };
-      app.appendChild(v);
+    /** Cartão de um item: nome, quanto cada um leva, meta, garantido e quanto falta. */
+    function cartaoItem(cat, it) {
+      var card = el('div', 'item' + (it.disponiveis ? '' : ' completo'));
+      card.appendChild(el('h3', null, it.item));
+      var p = el('div', 'porcao');
+      p.appendChild(el('b', null, 'Cada um leva: '));
+      p.appendChild(document.createTextNode(it.porcao));
+      card.appendChild(p);
 
-      var t = el('div', 'titulo-cat');
-      t.appendChild(el('span', 'icone', icone(nome)));
-      t.appendChild(el('h2', null, nome));
-      app.appendChild(t);
-      if (DICAS[nome]) app.appendChild(el('div', 'dica', DICAS[nome]));
+      var n = el('div', 'numeros');
+      var feito, falta, texto;
+      if (it.metaQtd) {
+        feito = Math.min(it.arrecadado, it.metaQtd);
+        falta = Math.max(0, it.metaQtd - feito);
+        n.appendChild(document.createTextNode('Meta: ' + qtdTexto(it.metaQtd, it.unidade) + ' · Garantido: ' + fmt(feito)));
+        texto = falta ? 'Faltam ' + qtdTexto(falta, it.unidade) : '';
+      } else {
+        feito = it.escolhidas; falta = it.disponiveis;
+        n.appendChild(document.createTextNode('Meta: ' + it.meta + ' · Garantido: ' + feito));
+        texto = falta ? 'Faltam ' + falta : '';
+      }
+      var barra = el('span', 'barra');
+      var fill = el('i');
+      fill.style.width = (it.meta ? Math.round(100 * it.escolhidas / it.meta) : 100) + '%';
+      barra.appendChild(fill);
+      n.appendChild(barra);
+      if (texto) n.appendChild(el('strong', 'falta', texto));
+      card.appendChild(n);
 
-      var livres = c.itens.filter(function (i) { return i.disponiveis > 0; });
-      var cheios = c.itens.filter(function (i) { return i.disponiveis === 0; });
-
-      var gradeItens = el('div', 'grade-itens');
-      app.appendChild(gradeItens);
-      livres.concat(cheios).forEach(function (it) {
-        var card = el('div', 'item' + (it.disponiveis ? '' : ' completo'));
-        card.appendChild(el('h3', null, it.item));
-        var p = el('div', 'porcao');
-        p.appendChild(el('b', null, 'Cada cota: '));
-        p.appendChild(document.createTextNode(it.porcao));
-        card.appendChild(p);
-
-        var n = el('div', 'numeros');
-        if (it.metaQtd) {
-          var garantido = Math.min(it.arrecadado, it.metaQtd);
-          n.appendChild(document.createTextNode('Meta: ' + qtdTexto(it.metaQtd, it.unidade) + '.'));
-          n.appendChild(el('br'));
-          n.appendChild(document.createTextNode('Já garantido: ' + fmt(garantido) + ' · Faltam: ' + fmt(Math.max(0, it.metaQtd - garantido)) + '.'));
-          n.appendChild(el('br'));
-        }
-        n.appendChild(document.createTextNode(plural(it.meta, 'cota', 'cotas') + ' · ' + (it.escolhidas === 1 ? '1 escolhida' : it.escolhidas + ' escolhidas') + ' · '));
-        n.appendChild(el('strong', null, it.disponiveis === 1 ? '1 disponível' : it.disponiveis + ' disponíveis'));
-        card.appendChild(n);
-
-        if (it.disponiveis > 0) {
-          var b = el('button', 'btn', 'Quero levar');
-          b.onclick = function () { abrirJanela(nome, it); };
-          card.appendChild(b);
-        } else {
-          card.appendChild(el('div', 'completo-tag', 'COMPLETO ✓'));
-        }
-        gradeItens.appendChild(card);
-      });
+      if (it.disponiveis > 0) {
+        var b = el('button', 'btn', 'Quero levar');
+        b.onclick = function () { abrirJanela(cat, it); };
+        card.appendChild(b);
+      } else {
+        card.appendChild(el('div', 'completo-tag', 'COMPLETO ✓'));
+      }
+      return card;
     }
 
     function telaEncerrada() {
@@ -508,7 +497,7 @@
       res.appendChild(el('div', 'caps', 'Você vai levar'));
       res.appendChild(el('div', 'it', r.item));
       if (r.cotas) {
-        res.appendChild(el('div', 'por', plural(r.cotas, 'cota', 'cotas') + ' de ' + r.porcao));
+        res.appendChild(el('div', 'por', r.cotas + ' × ' + r.porcao));
         if (r.quantidade && r.cotas > 1) res.appendChild(el('div', 'por', 'Total: ' + qtdTexto(r.quantidade, r.unidade)));
       } else {
         res.appendChild(el('div', 'por', r.porcao));
@@ -540,7 +529,7 @@
       cotaMenos.disabled = cotas <= 1;
       cotaMais.disabled = cotas >= maxCotas();
       var it = escolhido && escolhido.item;
-      cotaTotal.textContent = (it && it.qpc && it.unidade) ? 'Total: ' + qtdTexto(cotas * it.qpc, it.unidade) : (cotas > 1 ? cotas + ' × ' + it.porcao : '');
+      cotaTotal.textContent = !it ? '' : cotas + ' × ' + it.porcao + ((it.qpc && it.unidade) ? ' = ' + qtdTexto(cotas * it.qpc, it.unidade) : '');
     }
     cotaMenos.onclick = function () { if (cotas > 1) { cotas--; mostrarCotas(); } };
     cotaMais.onclick = function () { if (cotas < maxCotas()) { cotas++; mostrarCotas(); } };

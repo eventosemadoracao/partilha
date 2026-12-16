@@ -58,9 +58,9 @@
     header {
       position: relative; overflow: hidden; isolation: isolate;
       background: var(--azul); color: #fff; text-align: center;
-      min-height: clamp(300px, 40vh, 380px);
+      min-height: clamp(210px, 28vh, 260px);
       display: flex; flex-direction: column; justify-content: center;
-      padding: 32px 20px 36px;
+      padding: 22px 16px 24px;
     }
     .montagem {
       position: absolute; inset: 0; z-index: -2;
@@ -85,13 +85,14 @@
     header .data { font-size: var(--t-item); font-weight: 500; letter-spacing: .04em; }
     header .prog { font-size: var(--t-aux); font-weight: 300; opacity: .95; margin-top: 6px; line-height: 1.55; }
 
-    main { max-width: 600px; margin: 0 auto; padding: 26px 18px 48px; }
+    main { max-width: 600px; margin: 0 auto; padding: 16px 14px 40px; }
 
-    .acolhida { font-size: var(--t-corpo); font-weight: 300; line-height: 1.6; color: var(--azul); text-align: center; margin: 4px auto 30px; max-width: 34em; }
+    .acolhida { font-size: 15.5px; font-weight: 300; line-height: 1.5; color: var(--azul); text-align: center; margin: 2px auto 18px; max-width: 34em; }
     .rotulo { margin: 0 0 14px 4px; }
 
     /* ---------- Cartões de categoria ---------- */
     .grade-cat { display: grid; gap: 14px; }
+    .secao .cat { min-height: 0; padding: 12px 14px; }
     .cat {
       display: flex; align-items: center; gap: 16px; width: 100%;
       text-align: left; color: inherit; cursor: pointer;
@@ -126,11 +127,25 @@
     .dica { font-size: var(--t-aux); color: var(--suave); background: var(--branco); border-left: 2px solid var(--dourado); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 16px 0 20px; }
 
     .grade-itens { display: grid; gap: 14px; }
-    .secao { margin-bottom: 34px; }
-    .secao .titulo-cat { margin-bottom: 4px; }
-    .secao .titulo-cat h2 { font-size: var(--t-card); }
+    .secao { margin-bottom: 22px; }
+    .lista { background: var(--branco); border: 1px solid var(--bege-2); border-radius: 14px; overflow: hidden; }
+    .linha { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--bege-2); }
+    .linha:first-child { border-top: 0; }
+    .linha-info { flex: 1; min-width: 0; }
+    .linha-nome { font-weight: 600; color: var(--azul); font-size: 16.5px; line-height: 1.25; }
+    .linha-leva { font-size: 14.5px; color: var(--texto); margin-top: 1px; }
+    .linha .barra { height: 4px; margin: 7px 0 4px; }
+    .linha-num { font-size: 13.5px; color: var(--suave); }
+    .linha-num strong { color: var(--azul); font-weight: 600; }
+    .btn-linha { flex: none; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: var(--azul); color: #fff; font-family: var(--fonte); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .btn-linha:active { background: var(--azul-2); }
+    .linha.completo { opacity: .55; }
+    .tag-ok { flex: none; font-size: 13px; font-weight: 600; color: var(--dourado); }
+    .secao .titulo-cat { margin-bottom: 8px; gap: 10px; }
+    .secao .titulo-cat .icone { flex-basis: 36px; height: 36px; font-size: 19px; }
+    .secao .titulo-cat h2 { font-size: 20px; }
     .secao .selo { margin-bottom: 2px; }
-    .secao .dica { margin: 10px 0 14px; }
+    .secao .dica { margin: 0 0 8px; padding: 6px 12px; font-size: 13.5px; }
     .numeros .barra { margin: 10px 0 6px; }
     .numeros .falta { display: block; color: var(--azul); font-weight: 600; font-size: var(--t-corpo); }
     .item { background: var(--branco); border: 1px solid var(--bege-2); border-radius: 18px; padding: 20px 18px 18px; display: flex; flex-direction: column; }
@@ -200,7 +215,7 @@
       .voltar:hover { text-decoration: underline; text-underline-offset: 4px; }
     }
     @media (min-width: 760px) {
-      main { max-width: 920px; padding: 40px 32px 64px; }
+      main { max-width: 720px; padding: 24px 24px 56px; }
       .grade-cat { grid-template-columns: 1fr 1fr; gap: 18px; }
       .grade-itens { grid-template-columns: 1fr 1fr; gap: 18px; }
       .cat { padding: 22px; min-height: 118px; }
@@ -417,7 +432,7 @@
         t.appendChild(tt);
         sec.appendChild(t);
         if (DICAS[c.nome]) sec.appendChild(el('div', 'dica', DICAS[c.nome]));
-        var grade = el('div', 'grade-itens');
+        var grade = el('div', 'lista');
         var livres = c.itens.filter(function (i) { return i.disponiveis > 0; });
         var cheios = c.itens.filter(function (i) { return i.disponiveis === 0; });
         livres.concat(cheios).forEach(function (it) { grade.appendChild(cartaoItem(c.nome, it)); });
@@ -440,43 +455,33 @@
       if (dados.prazo) app.appendChild(el('p', 'prazo', dados.prazo));
     }
 
-    /** Cartão de um item: nome, quanto cada um leva, meta, garantido e quanto falta. */
+    /** Linha compacta de um item: nome, quanto cada um leva, garantido/meta, faltam e botão. */
     function cartaoItem(cat, it) {
-      var card = el('div', 'item' + (it.disponiveis ? '' : ' completo'));
-      card.appendChild(el('h3', null, it.item));
-      var p = el('div', 'porcao');
-      p.appendChild(el('b', null, 'Cada um leva: '));
-      p.appendChild(document.createTextNode(it.porcao));
-      card.appendChild(p);
-
-      var n = el('div', 'numeros');
-      var feito, falta, texto;
-      if (it.metaQtd) {
-        feito = Math.min(it.arrecadado, it.metaQtd);
-        falta = Math.max(0, it.metaQtd - feito);
-        n.appendChild(document.createTextNode('Meta: ' + qtdTexto(it.metaQtd, it.unidade) + ' · Garantido: ' + fmt(feito)));
-        texto = falta ? 'Faltam ' + qtdTexto(falta, it.unidade) : '';
-      } else {
-        feito = it.escolhidas; falta = it.disponiveis;
-        n.appendChild(document.createTextNode('Meta: ' + it.meta + ' · Garantido: ' + feito));
-        texto = falta ? 'Faltam ' + falta : '';
-      }
+      var completo = it.disponiveis === 0;
+      var row = el('div', 'linha' + (completo ? ' completo' : ''));
+      var info = el('div', 'linha-info');
+      info.appendChild(el('div', 'linha-nome', it.item));
+      info.appendChild(el('div', 'linha-leva', 'Cada um leva: ' + it.porcao));
+      var meta = it.metaQtd || it.meta;
+      var feito = it.metaQtd ? Math.min(it.arrecadado, it.metaQtd) : it.escolhidas;
+      var un = it.metaQtd ? it.unidade : '';
       var barra = el('span', 'barra');
-      var fill = el('i');
-      fill.style.width = (it.meta ? Math.round(100 * it.escolhidas / it.meta) : 100) + '%';
-      barra.appendChild(fill);
-      n.appendChild(barra);
-      if (texto) n.appendChild(el('strong', 'falta', texto));
-      card.appendChild(n);
-
-      if (it.disponiveis > 0) {
-        var b = el('button', 'btn', 'Quero levar');
+      var fill = el('i'); fill.style.width = (it.meta ? Math.round(100 * it.escolhidas / it.meta) : 100) + '%';
+      barra.appendChild(fill); info.appendChild(barra);
+      var num = el('div', 'linha-num');
+      num.appendChild(document.createTextNode('Garantido ' + fmt(feito) + ' de ' + qtdTexto(meta, un)));
+      if (!completo) { num.appendChild(document.createTextNode(' · ')); num.appendChild(el('strong', null, 'faltam ' + fmt(Math.max(0, meta - feito)))); }
+      info.appendChild(num);
+      row.appendChild(info);
+      if (!completo) {
+        var b = el('button', 'btn-linha', 'Quero levar');
+        b.setAttribute('aria-label', 'Quero levar ' + it.item);
         b.onclick = function () { abrirJanela(cat, it); };
-        card.appendChild(b);
+        row.appendChild(b);
       } else {
-        card.appendChild(el('div', 'completo-tag', 'COMPLETO ✓'));
+        row.appendChild(el('span', 'tag-ok', 'Completo ✓'));
       }
-      return card;
+      return row;
     }
 
     function telaEncerrada() {

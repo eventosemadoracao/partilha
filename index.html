@@ -875,6 +875,19 @@
               acao('admin_nome', { linha: c.linha, id: c.id, nome: c.nome, novoNome: novo });
             };
             bt.appendChild(be);
+            if (c.id !== 'LIVRE') {
+              var bq = el('button', 'bt peq', 'Editar cotas');
+              bq.onclick = function () {
+                var atual = c.cotas || 1;
+                var v = window.prompt('Quantas cotas ' + c.nome + ' vai levar de ' + c.item + '?\n(1 cota = ' + c.porcao + ')', String(atual));
+                if (v == null) return;
+                var n = parseInt(String(v).replace(/\D/g, ''), 10);
+                if (!(n >= 1)) { window.alert('Digite um número a partir de 1. Para retirar, use Cancelar.'); return; }
+                if (n === atual) return;
+                acao('admin_cotas', { linha: c.linha, id: c.id, nome: c.nome, cotas: n });
+              };
+              bt.appendChild(bq);
+            }
             if (c.situacao === 'Cancelada') {
               var brt = el('button', 'bt peq', 'Reativar');
               brt.onclick = function () { acao('admin_situacao', { linha: c.linha, id: c.id, nome: c.nome, situacao: 'Ativa' }); };
